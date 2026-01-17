@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitForge AI - Professional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hidden { display: none; }
+        .active-tab { color: #10b981; border-top: 2px solid #10b981; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen pb-20">
+
+    <div id="page-dashboard" class="p-6">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-2xl font-bold italic tracking-tighter text-emerald-400 text-shadow">FITFORGE AI</h1>
+                <p class="text-slate-400 text-sm">Ku soo dhowow, Geesi!</p>
+            </div>
+            <div class="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center font-bold">B</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+                <i class="fas fa-fire text-orange-500 mb-2"></i>
+                <p class="text-xs text-slate-400">Calories</p>
+                <p class="text-xl font-bold">1,240</p>
+            </div>
+            <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+                <i class="fas fa-dumbbell text-blue-500 mb-2"></i>
+                <p class="text-xs text-slate-400">Workout</p>
+                <p class="text-xl font-bold">45 min</p>
+            </div>
+        </div>
+
+        <h2 class="text-lg font-semibold mb-4">Hadafka Toddobaadka</h2>
+        <div class="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-4">
+            <div class="flex justify-between text-sm">
+                <span>Progress</span>
+                <span class="text-emerald-400">75%</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full w-[75%]"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-chat" class="hidden h-[90vh] flex flex-col">
+        <div class="p-5 border-b border-slate-800 bg-slate-950 sticky top-0">
+            <h2 class="text-lg font-bold flex items-center">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full mr-2 animate-pulse"></span>
+                Forge AI Coach
+            </h2>
+        </div>
+        
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 text-sm leading-relaxed">
+            <div class="bg-slate-800 p-4 rounded-2xl rounded-tl-none max-w-[85%]">
+                Hello! Waxaan ahay Forge. Maanta ma doonaysaa inaan kuu diyaariyo jadwal jimicsi mise talooyin nafaqo?
+            </div>
+        </div>
+
+        <div class="p-4 bg-slate-950">
+            <div class="flex items-center gap-2 bg-slate-900 p-2 rounded-2xl border border-slate-800 focus-within:border-emerald-500">
+                <input id="user-input" type="text" placeholder="Weydii AI Coach..." class="bg-transparent flex-1 p-2 outline-none">
+                <button onclick="sendMsg()" class="bg-emerald-500 w-10 h-10 rounded-xl hover:bg-emerald-600 transition">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 w-full bg-slate-900/90 backdrop-blur-md border-t border-slate-800 h-16 flex justify-around items-center px-4">
+        <button onclick="showPage('dashboard')" id="nav-dashboard" class="flex flex-col items-center active-tab">
+            <i class="fas fa-th-large text-lg"></i>
+            <span class="text-[10px] mt-1 uppercase tracking-widest">Home</span>
+        </button>
+        <button onclick="showPage('chat')" id="nav-chat" class="flex flex-col items-center text-slate-500">
+            <i class="fas fa-comment-dots text-lg"></i>
+            <span class="text-[10px] mt-1 uppercase tracking-widest">Coach</span>
+        </button>
+    </nav>
+
+    <script>
+        // HALKAN GALI API KEY-GAAGA 
+        const API_KEY = "GALI_API_KEY_HADA";
+
+        function showPage(pageId) {
+            document.getElementById('page-dashboard').classList.add('hidden');
+            document.getElementById('page-chat').classList.add('hidden');
+            document.getElementById('nav-dashboard').classList.remove('active-tab');
+            document.getElementById('nav-chat').classList.remove('active-tab');
+
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.getElementById('nav-' + pageId).classList.add('active-tab');
+        }
+
+        async function sendMsg() {
+            const input = document.getElementById('user-input');
+            const container = document.getElementById('chat-messages');
+            if(!input.value) return;
+
+            container.innerHTML += `<div class="bg-emerald-600 p-4 rounded-2xl rounded-tr-none max-w-[85%] ml-auto text-white">${input.value}</div>`;
+            const prompt = input.value;
+            input.value = "";
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                const data = await res.json();
+                const aiText = data.candidates[0].content.parts[0].text;
+                container.innerHTML += `<div class="bg-slate-800 p-4 rounded-2xl rounded-tl-none max-w-[85%]">${aiText}</div>`;
+                container.scrollTop = container.scrollHeight;
+            } catch (e) {
+                container.innerHTML += `<div class="text-red-400 text-xs">Khalad: Hubi API Key-ga.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
